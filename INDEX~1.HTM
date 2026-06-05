@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Metafolio</title>
+<link rel="manifest" href="manifest.json"/>
+<meta name="theme-color" content="#0d0f14"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Metafolio"/>
+<link rel="apple-touch-icon" href="icon-192.png"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#0d0f14;--bg2:#13161e;--bg3:#1a1e28;--border:#252a38;
+  --green:#00e676;--gdim:rgba(0,230,118,.15);--white:#e8eaf0;--dim:#7b82a0;
+  --accent:#5c6bc0;--accent2:#7e57c2;--yellow:#ffca28}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--white);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh}
+header{display:flex;align-items:center;justify-content:space-between;padding:13px 24px;
+  border-bottom:1px solid var(--border);background:var(--bg2);position:sticky;top:0;z-index:100}
+.logo{display:flex;align-items:center;gap:8px;font-size:1.15rem;font-weight:700}
+.logo-icon{width:30px;height:30px;background:linear-gradient(135deg,var(--accent),var(--accent2));
+  border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:.9rem}
+.folio{color:var(--green)}
+.hdr-r{display:flex;align-items:center;gap:8px}
+#last-upd{font-size:.7rem;color:var(--dim)}
+.btn-sm{background:var(--bg3);border:1px solid var(--border);color:var(--white);
+  padding:6px 12px;border-radius:7px;cursor:pointer;font-size:.78rem;
+  display:flex;align-items:center;gap:5px;transition:background .2s}
+.btn-sm:hover{background:var(--border)}
+.nav{display:flex;gap:4px;padding:14px 24px 0;border-bottom:1px solid var(--border);background:var(--bg2)}
+.tab{padding:8px 18px;cursor:pointer;font-size:.83rem;font-weight:500;color:var(--dim);
+  border-bottom:2px solid transparent;transition:.2s;user-select:none}
+.tab.on{color:var(--green);border-bottom-color:var(--green)}
+.tab:hover:not(.on){color:var(--white)}
+main{max-width:1280px;margin:0 auto;padding:22px 18px}
+.view{display:none}.view.on{display:block}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:20px}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:11px;padding:15px 16px}
+.card.hl{border-color:var(--accent)}
+.clbl{font-size:.7rem;color:var(--dim);text-transform:uppercase;letter-spacing:.7px;margin-bottom:6px}
+.cval{font-size:1.3rem;font-weight:700}
+.csub{font-size:.73rem;margin-top:3px}
+.pos{color:var(--green)}.neu{color:var(--white)}.muted{color:var(--dim)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:860px){.two{grid-template-columns:1fr}}
+.panel{background:var(--bg2);border:1px solid var(--border);border-radius:11px;overflow:hidden}
+.ph{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--border)}
+.ptitle{display:flex;align-items:center;gap:7px;font-size:.88rem;font-weight:600}
+.badge{font-size:.67rem;padding:2px 7px;border-radius:20px;font-weight:600}
+.bc{background:rgba(92,107,192,.25);color:#8c9eff}
+.bs{background:rgba(255,202,40,.18);color:var(--yellow)}
+.btn-add{background:var(--green);color:#000;border:none;padding:5px 12px;border-radius:6px;
+  font-weight:700;font-size:.76rem;cursor:pointer;transition:opacity .2s}
+.btn-add:hover{opacity:.85}
+.tscroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.8rem}
+thead th{text-align:left;padding:8px 11px;color:var(--dim);font-weight:500;
+  font-size:.68rem;text-transform:uppercase;letter-spacing:.5px;
+  border-bottom:1px solid var(--border);white-space:nowrap}
+thead th:not(:first-child){text-align:right}
+tbody tr{border-bottom:1px solid var(--border);transition:background .15s}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:var(--bg3)}
+td{padding:9px 11px;vertical-align:middle}
+td:not(:first-child){text-align:right}
+.empty td{text-align:center!important;color:var(--dim);padding:28px;font-size:.82rem}
+.ainfo{display:flex;align-items:center;gap:8px}
+.aico{width:28px;height:28px;border-radius:50%;background:var(--bg3);
+  display:flex;align-items:center;justify-content:center;
+  font-size:.6rem;font-weight:700;border:1px solid var(--border);overflow:hidden;flex-shrink:0}
+.aico img{width:100%;height:100%;border-radius:50%}
+.aname{font-weight:600;font-size:.8rem}
+.asym{font-size:.66rem;color:var(--dim);margin-top:1px}
+.pill{display:inline-block;padding:2px 6px;border-radius:5px;font-weight:600;font-size:.72rem}
+.pp{background:var(--gdim);color:var(--green)}
+.pn{background:rgba(255,255,255,.07);color:var(--white)}
+.bico{background:none;border:none;color:var(--dim);cursor:pointer;
+  font-size:.82rem;padding:3px 5px;border-radius:4px;transition:color .2s}
+.bico:hover{color:var(--white)}
+.bico.del:hover{color:#ff6b6b}
+.hfilters{display:flex;gap:7px;margin-bottom:16px;flex-wrap:wrap}
+.fbtn{padding:5px 13px;border-radius:20px;border:1px solid var(--border);
+  background:var(--bg2);color:var(--dim);cursor:pointer;font-size:.78rem;transition:.2s}
+.fbtn.on,.fbtn:hover{border-color:var(--green);color:var(--green)}
+.hpanel{background:var(--bg2);border:1px solid var(--border);border-radius:11px;overflow:hidden}
+.hhead{padding:12px 16px;border-bottom:1px solid var(--border);
+  display:flex;justify-content:space-between;align-items:center}
+.hhead h3{font-size:.88rem;font-weight:600}
+#hcount{font-size:.72rem;color:var(--dim)}
+.chip{font-size:.65rem;padding:2px 6px;border-radius:4px;font-weight:600}
+.cch{background:rgba(92,107,192,.25);color:#8c9eff}
+.sch{background:rgba(255,202,40,.18);color:var(--yellow)}
+.modal-ov{display:none;position:fixed;inset:0;background:#00000090;
+  z-index:200;align-items:center;justify-content:center}
+.modal-ov.on{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--border);border-radius:13px;
+  padding:24px;width:390px;max-width:95vw}
+.modal h2{font-size:.97rem;margin-bottom:16px}
+.fg{margin-bottom:13px}
+label{display:block;font-size:.7rem;color:var(--dim);text-transform:uppercase;
+  letter-spacing:.6px;margin-bottom:5px}
+input,select{width:100%;background:var(--bg3);border:1px solid var(--border);
+  color:var(--white);padding:8px 10px;border-radius:7px;font-size:.86rem;outline:none;transition:border-color .2s}
+input:focus,select:focus{border-color:var(--accent)}
+select option{background:var(--bg3)}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.macts{display:flex;gap:7px;margin-top:16px}
+.bcnc{flex:1;background:var(--bg3);border:1px solid var(--border);color:var(--white);
+  padding:8px;border-radius:7px;cursor:pointer;font-size:.86rem;transition:background .2s}
+.bcnc:hover{background:var(--border)}
+.bconf{flex:2;background:var(--green);border:none;color:#000;
+  padding:8px;border-radius:7px;font-weight:700;cursor:pointer;font-size:.86rem;transition:opacity .2s}
+.bconf:hover{opacity:.85}
+.spin{width:13px;height:13px;border:2px solid var(--border);border-top-color:var(--green);
+  border-radius:50%;animation:sp .7s linear infinite;display:inline-block}
+@keyframes sp{to{transform:rotate(360deg)}}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">
+    <div class="logo-icon">📊</div>
+    <span>Meta</span><span class="folio">folio</span>
+  </div>
+  <div class="hdr-r">
+    <span id="last-upd">Sin actualizar</span>
+    <button class="btn-sm" id="btn-ref"><span id="ref-ico">↻</span> Actualizar</button>
+  </div>
+</header>
+<div class="nav">
+  <div class="tab on" data-tab="portfolio">📈 Portfolio</div>
+  <div class="tab" data-tab="history">📋 Historial</div>
+</div>
+<main>
+<div class="view on" id="view-portfolio">
+  <div class="cards">
+    <div class="card"><div class="clbl">Total Criptomonedas</div><div class="cval neu" id="sc-val">$0.00</div><div class="csub muted" id="sc-pnl">–</div></div>
+    <div class="card"><div class="clbl">Total Acciones</div><div class="cval neu" id="ss-val">$0.00</div><div class="csub muted" id="ss-pnl">–</div></div>
+    <div class="card hl"><div class="clbl">Total General</div><div class="cval neu" id="st-val">$0.00</div><div class="csub muted" id="st-pnl">–</div></div>
+    <div class="card"><div class="clbl">Mejor activo</div><div class="cval pos" id="sb-sym">–</div><div class="csub pos" id="sb-pct">–</div></div>
+  </div>
+  <div class="two">
+    <div class="panel">
+      <div class="ph">
+        <div class="ptitle"><span class="badge bc">CRIPTO</span>Criptomonedas</div>
+        <button class="btn-add" id="btn-ac">+ Agregar</button>
+      </div>
+      <div class="tscroll"><table>
+        <thead><tr><th>Activo</th><th>Cant.</th><th>P.Prom</th><th>P.Actual</th><th>Valor</th><th>P&L%</th><th></th></tr></thead>
+        <tbody id="tb-c"><tr class="empty"><td colspan="7">Sin criptos. Agrega una!</td></tr></tbody>
+      </table></div>
+    </div>
+    <div class="panel">
+      <div class="ph">
+        <div class="ptitle"><span class="badge bs">ACCIONES</span>Acciones</div>
+        <button class="btn-add" id="btn-as">+ Agregar</button>
+      </div>
+      <div class="tscroll"><table>
+        <thead><tr><th>Activo</th><th>Cant.</th><th>P.Prom</th><th>P.Actual</th><th>Valor</th><th>P&L%</th><th></th></tr></thead>
+        <tbody id="tb-s"><tr class="empty"><td colspan="7">Sin acciones. Agrega una!</td></tr></tbody>
+      </table></div>
+    </div>
+  </div>
+</div>
+<div class="view" id="view-history">
+  <div class="hfilters">
+    <button class="fbtn on" data-f="all">Todos</button>
+    <button class="fbtn" data-f="crypto">Criptomonedas</button>
+    <button class="fbtn" data-f="stock">Acciones</button>
+  </div>
+  <div class="hpanel">
+    <div class="hhead"><h3>Registro de compras</h3><span id="hcount">0 operaciones</span></div>
+    <div class="tscroll"><table>
+      <thead><tr><th>Fecha</th><th>Tipo</th><th>Activo</th><th>Cantidad</th><th>Precio pagado</th><th>Total invertido</th><th></th></tr></thead>
+      <tbody id="tb-h"><tr class="empty"><td colspan="7">Sin operaciones registradas.</td></tr></tbody>
+    </table></div>
+  </div>
+</div>
+</main>
+<!-- MODAL CRIPTO -->
+<div class="modal-ov" id="m-crypto">
+  <div class="modal">
+    <h2>Agregar Criptomoneda</h2>
+    <div class="fg"><label>Criptomoneda</label>
+      <select id="mc-coin">
+        <option value="">Selecciona</option>
+        <option value="bitcoin|BTC|Bitcoin">Bitcoin (BTC)</option>
+        <option value="ethereum|ETH|Ethereum">Ethereum (ETH)</option>
+        <option value="binancecoin|BNB|BNB">BNB</option>
+        <option value="solana|SOL|Solana">Solana (SOL)</option>
+        <option value="ripple|XRP|XRP">XRP</option>
+        <option value="cardano|ADA|Cardano">Cardano (ADA)</option>
+        <option value="dogecoin|DOGE|Dogecoin">Dogecoin (DOGE)</option>
+        <option value="avalanche-2|AVAX|Avalanche">Avalanche (AVAX)</option>
+        <option value="polkadot|DOT|Polkadot">Polkadot (DOT)</option>
+        <option value="chainlink|LINK|Chainlink">Chainlink (LINK)</option>
+        <option value="litecoin|LTC|Litecoin">Litecoin (LTC)</option>
+        <option value="uniswap|UNI|Uniswap">Uniswap (UNI)</option>
+        <option value="tron|TRX|TRON">TRON (TRX)</option>
+        <option value="stellar|XLM|Stellar">Stellar (XLM)</option>
+        <option value="cosmos|ATOM|Cosmos">Cosmos (ATOM)</option>
+        <option value="near|NEAR|NEAR Protocol">NEAR (NEAR)</option>
+        <option value="aptos|APT|Aptos">Aptos (APT)</option>
+        <option value="arbitrum|ARB|Arbitrum">Arbitrum (ARB)</option>
+        <option value="optimism|OP|Optimism">Optimism (OP)</option>
+        <option value="sui|SUI|Sui">Sui (SUI)</option>
+        <option value="pepe|PEPE|Pepe">Pepe (PEPE)</option>
+        <option value="shiba-inu|SHIB|Shiba Inu">Shiba Inu (SHIB)</option>
+        <option value="injective-protocol|INJ|Injective">Injective (INJ)</option>
+        <option value="render-token|RNDR|Render">Render (RNDR)</option>
+        <option value="filecoin|FIL|Filecoin">Filecoin (FIL)</option>
+        <option value="the-sandbox|SAND|The Sandbox">The Sandbox (SAND)</option>
+        <option value="decentraland|MANA|Decentraland">Decentraland (MANA)</option>
+      </select>
+    </div>
+    <div class="frow">
+      <div class="fg"><label>Cantidad</label><input type="number" id="mc-qty" placeholder="Ej: 0.5" min="0" step="any"/></div>
+      <div class="fg"><label>Precio de compra (USD)</label><input type="number" id="mc-price" placeholder="Ej: 30000" min="0" step="any"/></div>
+    </div>
+    <div class="fg"><label>Fecha de compra</label><input type="date" id="mc-date"/></div>
+    <div class="macts">
+      <button class="bcnc" data-close="m-crypto">Cancelar</button>
+      <button class="bconf" id="btn-sc">Guardar</button>
+    </div>
+  </div>
+</div>
+<!-- MODAL ACCION -->
+<div class="modal-ov" id="m-stock">
+  <div class="modal">
+    <h2>Agregar Accion</h2>
+    <div class="frow">
+      <div class="fg"><label>Ticker</label><input type="text" id="ms-ticker" placeholder="Ej: AAPL" style="text-transform:uppercase"/></div>
+      <div class="fg"><label>Nombre empresa</label><input type="text" id="ms-name" placeholder="Ej: Apple Inc."/></div>
+    </div>
+    <div class="frow">
+      <div class="fg"><label>Cantidad</label><input type="number" id="ms-qty" placeholder="Ej: 10" min="0" step="any"/></div>
+      <div class="fg"><label>Precio de compra (USD)</label><input type="number" id="ms-price" placeholder="Ej: 175" min="0" step="any"/></div>
+    </div>
+    <div class="frow">
+      <div class="fg"><label>Precio actual (USD)</label><input type="number" id="ms-cur" placeholder="Ej: 192" min="0" step="any"/></div>
+      <div class="fg"><label>Fecha de compra</label><input type="date" id="ms-date"/></div>
+    </div>
+    <div class="macts">
+      <button class="bcnc" data-close="m-stock">Cancelar</button>
+      <button class="bconf" id="btn-ss">Guardar</button>
+    </div>
+  </div>
+</div>
+<!-- MODAL EDIT PRECIO -->
+<div class="modal-ov" id="m-edit">
+  <div class="modal">
+    <h2>Actualizar precio actual</h2>
+    <input type="hidden" id="me-idx"/>
+    <div class="fg"><label id="me-lbl">Precio actual (USD)</label>
+      <input type="number" id="me-price" placeholder="Ej: 192" min="0" step="any"/>
+    </div>
+    <div class="macts">
+      <button class="bcnc" data-close="m-edit">Cancelar</button>
+      <button class="bconf" id="btn-se">Actualizar</button>
+    </div>
+  </div>
+</div>
+<script>
+var CP=JSON.parse(localStorage.getItem('mf_c')||'[]');
+var SP=JSON.parse(localStorage.getItem('mf_s')||'[]');
+var HX=JSON.parse(localStorage.getItem('mf_h')||'[]');
+var hFilter='all';
+function persist(){localStorage.setItem('mf_c',JSON.stringify(CP));localStorage.setItem('mf_s',JSON.stringify(SP));localStorage.setItem('mf_h',JSON.stringify(HX));}
+function fu(n){if(n==null||isNaN(n))return'--';var a=Math.abs(n);return'$'+(a>=1000?n.toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2}):a>=1?n.toFixed(4):n.toFixed(6));}
+function fp(n){if(n==null||isNaN(n))return'--';return(n>=0?'+':'')+n.toFixed(2)+'%';}
+function fq(n){if(!n)return'--';return n>=100?n.toLocaleString('es-AR',{maximumFractionDigits:2}):n>=1?n.toFixed(4):n.toFixed(6);}
+function fd(iso){if(!iso)return'--';var p=iso.split('-');return p[2]+'/'+p[1]+'/'+p[0];}
+var ICO={bitcoin:'https://assets.coingecko.com/coins/images/1/small/bitcoin.png',ethereum:'https://assets.coingecko.com/coins/images/279/small/ethereum.png',binancecoin:'https://assets.coingecko.com/coins/images/825/small/bnb-icon2_2x.png',solana:'https://assets.coingecko.com/coins/images/4128/small/solana.png',ripple:'https://assets.coingecko.com/coins/images/44/small/xrp-symbol-white-128.png',cardano:'https://assets.coingecko.com/coins/images/975/small/cardano.png',dogecoin:'https://assets.coingecko.com/coins/images/5/small/dogecoin.png','avalanche-2':'https://assets.coingecko.com/coins/images/12559/small/Avalanche_Circle_RedWhite_Trans.png',polkadot:'https://assets.coingecko.com/coins/images/12171/small/polkadot.png',chainlink:'https://assets.coingecko.com/coins/images/877/small/chainlink-new-logo.png',litecoin:'https://assets.coingecko.com/coins/images/2/small/litecoin.png',uniswap:'https://assets.coingecko.com/coins/images/12504/small/uni.jpg',tron:'https://assets.coingecko.com/coins/images/1094/small/tron-logo.png',stellar:'https://assets.coingecko.com/coins/images/100/small/Stellar_symbol_black_RGB.png',cosmos:'https://assets.coingecko.com/coins/images/1481/small/cosmos_hub.png',near:'https://assets.coingecko.com/coins/images/10365/small/near.jpg',aptos:'https://assets.coingecko.com/coins/images/26455/small/aptos_round.png',arbitrum:'https://assets.coingecko.com/coins/images/16547/small/photo_2023-03-29_21.47.00.jpeg',optimism:'https://assets.coingecko.com/coins/images/25244/small/Optimism.png',sui:'https://assets.coingecko.com/coins/images/26375/small/sui_asset.jpeg',pepe:'https://assets.coingecko.com/coins/images/29850/small/pepe-token.jpeg','shiba-inu':'https://assets.coingecko.com/coins/images/11939/small/shiba.png','injective-protocol':'https://assets.coingecko.com/coins/images/12882/small/Secondary_Symbol.png','render-token':'https://assets.coingecko.com/coins/images/11636/small/rndr.png',filecoin:'https://assets.coingecko.com/coins/images/12817/small/filecoin.png','the-sandbox':'https://assets.coingecko.com/coins/images/12129/small/sandbox_logo.jpg',decentraland:'https://assets.coingecko.com/coins/images/9366/small/8274.png'};
+async function fetchPrices(){if(!CP.length)return;var ids=[...new Set(CP.map(function(a){return a.id;}))].join(',');var res=await fetch('https://api.coingecko.com/api/v3/simple/price?ids='+ids+'&vs_currencies=usd');var data=await res.json();CP.forEach(function(a){if(data[a.id]&&data[a.id].usd!=null)a.cur=data[a.id].usd;});}
+async function refresh(){var ico=document.getElementById('ref-ico');ico.innerHTML='<span class="spin"></span>';try{await fetchPrices();persist();renderAll();document.getElementById('last-upd').textContent='Actualizado: '+new Date().toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'});}catch(e){document.getElementById('last-upd').textContent='Error de precios';}ico.textContent='+';}
+function renderAll(){renderCrypto();renderStocks();renderSummary();renderHistory();}
+function renderCrypto(){var tb=document.getElementById('tb-c');if(!CP.length){tb.innerHTML='<tr class="empty"><td colspan="7">Sin criptos. Agrega una!</td></tr>';return;}tb.innerHTML=CP.map(function(a,i){var cur=a.cur,val=cur!=null?a.qty*cur:null,inv=a.qty*a.avg,pnl=val!=null?val-inv:null,pct=pnl!=null&&inv?(pnl/inv)*100:null,pos=pct!=null&&pct>=0;var ico=ICO[a.id]?'<img src="'+ICO[a.id]+'" alt="'+a.sym+'"/>':a.sym.slice(0,3);return'<tr><td><div class="ainfo"><div class="aico">'+ico+'</div><div><div class="aname">'+a.sym+'</div><div class="asym">'+a.name+'</div></div></div></td><td>'+fq(a.qty)+'</td><td>'+fu(a.avg)+'</td><td>'+(cur!=null?fu(cur):'<span style="color:var(--dim)">--</span>')+'</td><td>'+(val!=null?fu(val):'--')+'</td><td>'+(pct!=null?'<span class="pill '+(pos?'pp':'pn')+'">'+fp(pct)+'</span>':'--')+'</td><td><button class="bico del" data-t="c" data-i="'+i+'">x</button></td></tr>';}).join('');bindDel(tb);}
+function renderStocks(){var tb=document.getElementById('tb-s');if(!SP.length){tb.innerHTML='<tr class="empty"><td colspan="7">Sin acciones. Agrega una!</td></tr>';return;}tb.innerHTML=SP.map(function(a,i){var cur=a.cur,val=cur!=null?a.qty*cur:null,inv=a.qty*a.avg,pnl=val!=null?val-inv:null,pct=pnl!=null&&inv?(pnl/inv)*100:null,pos=pct!=null&&pct>=0;return'<tr><td><div class="ainfo"><div class="aico" style="font-size:.58rem;background:rgba(255,202,40,.1);border-color:rgba(255,202,40,.3)">'+a.ticker.slice(0,3)+'</div><div><div class="aname">'+a.ticker+'</div><div class="asym">'+a.name+'</div></div></div></td><td>'+fq(a.qty)+'</td><td>'+fu(a.avg)+'</td><td><span class="edit-p" data-i="'+i+'" style="cursor:pointer;text-decoration:underline dotted;color:'+(cur!=null?'var(--white)':'var(--dim)')+'">'+( cur!=null?fu(cur):'Ingresar')+'</span></td><td>'+(val!=null?fu(val):'--')+'</td><td>'+(pct!=null?'<span class="pill '+(pos?'pp':'pn')+'">'+fp(pct)+'</span>':'--')+'</td><td><button class="bico del" data-t="s" data-i="'+i+'">x</button></td></tr>';}).join('');bindDel(tb);tb.querySelectorAll('.edit-p').forEach(function(btn){btn.addEventListener('click',function(){var i=parseInt(btn.dataset.i);document.getElementById('me-idx').value=i;document.getElementById('me-lbl').textContent='Precio actual de '+SP[i].ticker+' (USD)';document.getElementById('me-price').value=SP[i].cur||'';openM('m-edit');});});}
+function bindDel(tb){tb.querySelectorAll('.bico.del').forEach(function(btn){btn.addEventListener('click',function(){var i=parseInt(btn.dataset.i);if(btn.dataset.t==='c')CP.splice(i,1);else SP.splice(i,1);persist();renderAll();});});}
+function renderSummary(){var cv=0,ci=0,sv=0,si=0,bestPct=-Infinity,bestSym=null;CP.forEach(function(a){var inv=a.qty*a.avg;ci+=inv;if(a.cur!=null){var v=a.qty*a.cur;cv+=v;var p=inv?((v-inv)/inv)*100:0;if(p>bestPct){bestPct=p;bestSym=a.sym;}}});SP.forEach(function(a){var inv=a.qty*a.avg;si+=inv;if(a.cur!=null){var v=a.qty*a.cur;sv+=v;var p=inv?((v-inv)/inv)*100:0;if(p>bestPct){bestPct=p;bestSym=a.ticker;}}});var tv=cv+sv,ti=ci+si,tpct=ti?((tv-ti)/ti)*100:0,cpct=ci?((cv-ci)/ci)*100:0,spct=si?((sv-si)/si)*100:0;function s(id,v){document.getElementById(id).textContent=v;}function sc(id,txt,n){var el=document.getElementById(id);el.textContent=txt;el.className='csub '+(n==null?'muted':n>=0?'pos':'neu');}s('sc-val',fu(cv));sc('sc-pnl',ci?fp(cpct):'--',ci?cpct:null);s('ss-val',fu(sv));sc('ss-pnl',si?fp(spct):'--',si?spct:null);s('st-val',fu(tv));sc('st-pnl',ti?fp(tpct):'--',ti?tpct:null);s('sb-sym',bestSym||'--');sc('sb-pct',bestSym?fp(bestPct):'--',bestSym?bestPct:null);}
+function renderHistory(){var tb=document.getElementById('tb-h');var list=HX.filter(function(e){return hFilter==='all'||e.type===hFilter;}).slice().sort(function(a,b){return(b.date||'').localeCompare(a.date||'')||b.ts-a.ts;});document.getElementById('hcount').textContent=list.length+' operaci'+(list.length===1?'on':'ones');if(!list.length){tb.innerHTML='<tr class="empty"><td colspan="7">Sin operaciones en esta categoria.</td></tr>';return;}tb.innerHTML=list.map(function(e){var chip=e.type==='crypto'?'<span class="chip cch">CRIPTO</span>':'<span class="chip sch">ACCION</span>';return'<tr><td>'+fd(e.date)+'</td><td>'+chip+'</td><td><strong>'+e.sym+'</strong> <span style="color:var(--dim);font-size:.72rem">'+e.name+'</span></td><td>'+fq(e.qty)+'</td><td>'+fu(e.price)+'</td><td>'+fu(e.total)+'</td><td><button class="bico del" data-hid="'+e.id+'">x</button></td></tr>';}).join('');tb.querySelectorAll('.bico.del').forEach(function(btn){btn.addEventListener('click',function(){HX=HX.filter(function(e){return''+e.id!==btn.dataset.hid;});persist();renderHistory();});});}
+function openM(id){document.getElementById(id).classList.add('on');}
+function closeM(id){document.getElementById(id).classList.remove('on');}
+document.querySelectorAll('[data-close]').forEach(function(b){b.addEventListener('click',function(){closeM(b.dataset.close);});});
+document.querySelectorAll('.modal-ov').forEach(function(ov){ov.addEventListener('click',function(e){if(e.target===ov)closeM(ov.id);});});
+document.getElementById('btn-ac').addEventListener('click',function(){document.getElementById('mc-coin').value='';document.getElementById('mc-qty').value='';document.getElementById('mc-price').value='';document.getElementById('mc-date').value=new Date().toISOString().slice(0,10);openM('m-crypto');});
+document.getElementById('btn-sc').addEventListener('click',async function(){var sel=document.getElementById('mc-coin').value,qty=parseFloat(document.getElementById('mc-qty').value),price=parseFloat(document.getElementById('mc-price').value),date=document.getElementById('mc-date').value;if(!sel){alert('Selecciona una cripto.');return;}if(!qty||qty<=0){alert('Cantidad invalida.');return;}if(!price||price<=0){alert('Precio invalido.');return;}var parts=sel.split('|'),id=parts[0],sym=parts[1],name=parts[2];HX.push({id:Date.now()+Math.random(),type:'crypto',sym:sym,name:name,qty:qty,price:price,total:qty*price,date:date,ts:Date.now()});var ex=CP.find(function(a){return a.id===id;});if(ex){var nq=ex.qty+qty;ex.avg=(ex.qty*ex.avg+qty*price)/nq;ex.qty=nq;}else CP.push({id:id,sym:sym,name:name,qty:qty,avg:price,cur:null});persist();closeM('m-crypto');await refresh();});
+document.getElementById('btn-as').addEventListener('click',function(){['ms-ticker','ms-name','ms-qty','ms-price','ms-cur'].forEach(function(id){document.getElementById(id).value='';});document.getElementById('ms-date').value=new Date().toISOString().slice(0,10);openM('m-stock');});
+document.getElementById('btn-ss').addEventListener('click',function(){var ticker=document.getElementById('ms-ticker').value.trim().toUpperCase(),name=document.getElementById('ms-name').value.trim(),qty=parseFloat(document.getElementById('ms-qty').value),price=parseFloat(document.getElementById('ms-price').value),cur=parseFloat(document.getElementById('ms-cur').value)||null,date=document.getElementById('ms-date').value;if(!ticker){alert('Ingresa el ticker.');return;}if(!name){alert('Ingresa el nombre.');return;}if(!qty||qty<=0){alert('Cantidad invalida.');return;}if(!price||price<=0){alert('Precio invalido.');return;}HX.push({id:Date.now()+Math.random(),type:'stock',sym:ticker,name:name,qty:qty,price:price,total:qty*price,date:date,ts:Date.now()});var ex=SP.find(function(a){return a.ticker===ticker;});if(ex){var nq=ex.qty+qty;ex.avg=(ex.qty*ex.avg+qty*price)/nq;ex.qty=nq;if(cur)ex.cur=cur;}else SP.push({ticker:ticker,name:name,qty:qty,avg:price,cur:cur});persist();closeM('m-stock');renderAll();});
+document.getElementById('btn-se').addEventListener('click',function(){var i=parseInt(document.getElementById('me-idx').value),v=parseFloat(document.getElementById('me-price').value);if(!v||v<=0){alert('Precio invalido.');return;}SP[i].cur=v;persist();closeM('m-edit');renderAll();});
+document.querySelectorAll('.tab').forEach(function(t){t.addEventListener('click',function(){document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('on');});document.querySelectorAll('.view').forEach(function(x){x.classList.remove('on');});t.classList.add('on');document.getElementById('view-'+t.dataset.tab).classList.add('on');});});
+document.querySelectorAll('.fbtn').forEach(function(b){b.addEventListener('click',function(){document.querySelectorAll('.fbtn').forEach(function(x){x.classList.remove('on');});b.classList.add('on');hFilter=b.dataset.f;renderHistory();});});
+document.getElementById('btn-ref').addEventListener('click',refresh);
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){});});}
+var deferredPrompt;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredPrompt=e;var btn=document.createElement('button');btn.className='btn-sm';btn.innerHTML='Instalar app';btn.style.cssText='background:rgba(0,230,118,.12);border-color:var(--green);color:var(--green)';btn.addEventListener('click',async function(){deferredPrompt.prompt();var r=await deferredPrompt.userChoice;if(r.outcome==='accepted')btn.remove();deferredPrompt=null;});document.querySelector('.hdr-r').prepend(btn);});
+renderAll();
+if(CP.length)refresh();
+</script>
+</body>
+</html>
